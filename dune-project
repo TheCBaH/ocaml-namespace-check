@@ -1,0 +1,12 @@
+(lang dune 3.0)
+(name namespace-check)
+(generate_opam_files true)
+(source (github TheCBaH/ocaml-namespace-check))
+(license MIT)
+(authors "Vladimir N. Silyaev")
+(maintainers "Vladimir N. Silyaev")
+(package
+ (name namespace-check)
+ (synopsis "Check that every compilation unit a package installs carries its prefix")
+ (description "Scans installed or built trees (.cmi .cmj .cma .cmxa) and reports units outside the package's module namespace.")
+ (depends (ocaml (>= 4.14)) dune astring (bos (>= 0.2.1)) (cmdliner (>= 1.1.0))))

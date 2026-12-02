@@ -1,0 +1,5 @@
+(executable
+ (name main)
+ (public_name namespace-check)
+ (package namespace-check)
+ (libraries namespace_check cmdliner))

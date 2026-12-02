@@ -1,0 +1,3 @@
+(library
+ (name namespace_check)
+ (libraries astring bos unix))
