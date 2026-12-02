@@ -1,0 +1,35 @@
+name: images
+
+on:
+  push:
+    branches:
+      - '**'
+
+jobs:
+  versions:
+    uses: ./.github/workflows/ocaml-versions.yml
+  devcontainer:
+    needs: versions
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJson(needs.versions.outputs.matrix) }}
+    permissions:
+      packages: write
+    steps:
+    - name: checkout
+      uses: actions/checkout@v7
+    - name: image
+      id: devcontainer
+      uses: TheCBaH/devcontainer-action/devcontainer@v1
+      env:
+        OCAML_VERSION: ${{ matrix.ocaml_version }}
+      with:
+        cli-version: '0.90.0'
+        variant: ${{ matrix.ocaml_version }}
+        platform: ${{ matrix.platform }}
+        username: ${{ github.actor }}
+        password: ${{ secrets.GITHUB_TOKEN }}
+    - name: smoke test
+      run: ${{ steps.devcontainer.outputs.exec }} opam list --installed --short bos cmdliner dune ocamlformat

@@ -1,0 +1,47 @@
+name: validation
+
+on:
+  push:
+    branches:
+      - main
+      - devel
+    tags:
+      - 'v*'
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    # The images install unpinned packages; a weekly run notices upstream breakage.
+    - cron: '23 4 * * 1'
+
+jobs:
+  versions:
+    uses: ./.github/workflows/ocaml-versions.yml
+
+  check:
+    needs: versions
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJson(needs.versions.outputs.matrix) }}
+    name: check (${{ matrix.ocaml_version }}, ${{ matrix.platform }})
+    runs-on: ${{ matrix.os }}
+    permissions:
+      packages: read
+    steps:
+      - uses: actions/checkout@v7
+      - id: devcontainer
+        uses: TheCBaH/devcontainer-action/devcontainer@v1
+        env:
+          OCAML_VERSION: ${{ matrix.ocaml_version }}
+        with:
+          cli-version: '0.90.0'
+          variant: ${{ matrix.ocaml_version }}
+          platform: ${{ matrix.platform }}
+          username: ${{ github.actor }}
+          password: ''
+      - name: build, test, parity, format
+        run: ${{ steps.devcontainer.outputs.exec }} make ci
+      - name: opam install
+        run: ${{ steps.devcontainer.outputs.exec }} make install-test
+      - name: generated files
+        run: git diff --exit-code

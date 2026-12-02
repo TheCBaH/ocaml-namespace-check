@@ -1,0 +1,33 @@
+name: OCaml Versions
+
+on:
+  workflow_call:
+    outputs:
+      matrix:
+        description: 'JSON array of {os, ocaml_version, platform} objects'
+        value: ${{ jobs.versions.outputs.matrix }}
+
+jobs:
+  versions:
+    runs-on: ubuntu-slim
+    outputs:
+      matrix: ${{ steps.versions.outputs.matrix }}
+    steps:
+    - name: versions
+      id: versions
+      run: |
+        python3 - <<'EOF'
+        import json, os
+        versions = ["4.14.3", "5.3.0", "5.4.1", "5.5.1"]
+        matrix = []
+        for ver in versions:
+            matrix.append({"os": "ubuntu-24.04",     "ocaml_version": ver, "platform": "linux/amd64"})
+            matrix.append({"os": "ubuntu-24.04-arm", "ocaml_version": ver, "platform": "linux/arm64"})
+            # 4.14 is the supported switch for 32-bit targets.
+            if ver.startswith("4."):
+                matrix.append({"os": "ubuntu-24.04",     "ocaml_version": ver, "platform": "linux/i386"})
+                matrix.append({"os": "ubuntu-24.04-arm", "ocaml_version": ver, "platform": "linux/arm/v7"})
+        with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+            f.write(f"matrix<<__OUTPUT__\n{json.dumps(matrix, indent=2)}\n__OUTPUT__\n")
+        EOF
+        cat "$GITHUB_OUTPUT"
